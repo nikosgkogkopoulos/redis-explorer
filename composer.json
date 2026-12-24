@@ -1,0 +1,20 @@
+{
+    "name": "gkonik/redis-explorer",
+    "description": "A Redis key browser and editor for Laravel and standalone PHP applications.",
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Nikos Gkogkopoulos",
+            "homepage": "https://github.com/nikosgkogkopoulos"
+        }
+    ],
+    "require": {
+        "php": ">=8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Gkonik\\RedisExplorer\\": "src/"
+        }
+    }
+}
