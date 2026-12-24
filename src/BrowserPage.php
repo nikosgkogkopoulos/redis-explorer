@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Gkonik\RedisExplorer;
 
+use InvalidArgumentException;
+
 final class BrowserPage
 {
     public function __construct(private KeyBrowser $browser)
@@ -12,13 +14,38 @@ final class BrowserPage
 
     public function render(array $query): string
     {
-        $pattern = is_string($query['pattern'] ?? null) ? $query['pattern'] : '*';
-        $cursor = is_string($query['cursor'] ?? null) ? $query['cursor'] : '0';
-        $page = $this->browser->scan($pattern, $cursor);
+        $view = $query['view'] ?? null;
+        if ($view === 'keys') {
+            $cursor = is_string($query['cursor'] ?? null) ? $query['cursor'] : '0';
+            $page = $this->browser->scanNames($cursor);
+
+            return json_encode([
+                'cursor' => $page['cursor'],
+                'keys' => array_map('base64_encode', $page['items']),
+            ], JSON_THROW_ON_ERROR);
+        }
+
+        $selected = is_string($query['key'] ?? null) ? $query['key'] : null;
+        if (is_string($query['id'] ?? null)) {
+            $selected = base64_decode($query['id'], true);
+            if ($selected === false) {
+                throw new InvalidArgumentException('Invalid Redis key identifier.');
+            }
+        }
+        $entriesCursor = $query['entries'] ?? $query['members'] ?? '0';
+        $detail = $selected === null ? null : $this->browser->inspect(
+            $selected,
+            is_string($entriesCursor) ? $entriesCursor : '0'
+        );
 
         ob_start();
-        require __DIR__ . '/browser.php';
+        require __DIR__ . ($view === 'detail' ? '/inspector.php' : '/browser.php');
 
         return (string) ob_get_clean();
+    }
+
+    public function contentType(array $query): string
+    {
+        return ($query['view'] ?? null) === 'keys' ? 'application/json' : 'text/html; charset=UTF-8';
     }
 }
