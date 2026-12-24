@@ -14,6 +14,9 @@ $label = static function (string $value): string {
     );
 };
 $ttlLabel = static fn (int $ttl): string => $ttl === -1 ? 'No expiry' : $ttl . ' s';
+$isBinary = static fn (string $value): bool => preg_match('//u', $value) !== 1
+    || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $value) === 1;
+$previewLimit = 80;
 ?>
 <?php if ($selected === null): ?>
     <h2 id="inspector-heading">Keyspace</h2>
@@ -40,7 +43,7 @@ $ttlLabel = static fn (int $ttl): string => $ttl === -1 ? 'No expiry' : $ttl . '
             <h3>Value</h3>
             <?php
             $value = $detail['value'];
-            $binary = preg_match('//u', $value) !== 1 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $value) === 1;
+            $binary = $isBinary($value);
             ?>
             <?php if ($detail['truncated']): ?>
                 <p class="muted">Showing the first 64 KiB.</p>
@@ -68,24 +71,53 @@ $ttlLabel = static fn (int $ttl): string => $ttl === -1 ? 'No expiry' : $ttl . '
             <?php if ($entries['rows'] === []): ?>
                 <p class="muted">No entries on this page.</p>
             <?php else: ?>
-                <table aria-labelledby="entries-heading">
-                    <thead>
-                        <tr>
+                <div class="entries-scroll">
+                    <table class="entries-table<?= count($columns) > 1 ? ' entries-table-wide' : '' ?>" aria-labelledby="entries-heading">
+                        <colgroup>
                             <?php foreach ($columns as $column): ?>
-                                <th scope="col"><?= $column ?></th>
+                                <?php $width = match ($column) {
+                                    'Field' => 'field',
+                                    'Index', 'Score', 'Entry ID' => 'metadata',
+                                    default => 'content',
+                                }; ?>
+                                <col class="entry-column-<?= $width ?>">
                             <?php endforeach; ?>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($entries['rows'] as $row): ?>
+                        </colgroup>
+                        <thead>
                             <tr>
-                                <?php foreach ($row as $cell): ?>
-                                    <td><code><?= $escape($cell === '' ? '(empty)' : $label($cell)) ?></code></td>
+                                <?php foreach ($columns as $column): ?>
+                                    <th scope="col"><?= $column ?></th>
                                 <?php endforeach; ?>
                             </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($entries['rows'] as $row): ?>
+                                <tr>
+                                    <?php foreach ($row as $index => $cell): ?>
+                                        <?php
+                                        $column = $columns[$index];
+                                        $canExpand = in_array($column, ['Field', 'Value', 'Member'], true) && $cell !== '';
+                                        $fullText = $isBinary($cell) ? '0x' . bin2hex($cell) : $cell;
+                                        $inline = $cell === '' ? '(empty)' : $label($fullText);
+                                        preg_match('/\A.{0,' . $previewLimit . '}/us', $inline, $prefix);
+                                        $preview = $prefix[0] === $inline ? $inline : $prefix[0] . '…';
+                                        ?>
+                                        <td>
+                                            <div class="entry-cell">
+                                                <code class="entry-preview"><?= $escape($preview) ?></code>
+                                                <?php if ($canExpand): ?>
+                                                    <button type="button" class="view-entry" aria-haspopup="dialog"
+                                                        aria-label="View full <?= strtolower($column) ?>" data-view-entry="<?= $column ?>">View</button>
+                                                    <template><?= $escape($fullText) ?></template>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
+                                    <?php endforeach; ?>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             <?php endif; ?>
             <?php if ($entries['next'] !== null): ?>
                 <div class="table-actions">

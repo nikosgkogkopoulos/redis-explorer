@@ -17,6 +17,8 @@ The keyspace navigator automatically scans the connected database in the backgro
 
 Select a key to see its type and TTL beside the tree. String previews show up to 64 KiB. Hashes show fields and values, lists show indices and values, sets show members, sorted sets show members and scores, and streams show entry IDs with their fields and values. Use the next-page link to browse longer collections. The navigator uses JavaScript to load keys and update the detail panel.
 
+Collection cells show up to 80 characters inline. Use **View** beside a field, member, or value to open the full text.
+
 ### Standalone
 
 Prerequisites

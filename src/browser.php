@@ -67,10 +67,34 @@
         .muted, .empty { color: var(--muted) }
         .empty { padding: 1rem; margin: 0 }
         .value { background: #f5f8fa; border: 1px solid var(--border); border-radius: .55rem; margin: 0; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere }
-        table { width: 100%; border-collapse: collapse; text-align: left; table-layout: auto }
-        th, td { padding: .55rem .75rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere }
-        th { background: #f7f9fb }
+        .entries-scroll { overflow-x: auto }
+        .entries-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left }
+        .entries-table-wide { min-width: 27rem }
+        .entry-column-field { width: 33% }
+        .entry-column-metadata { width: 24% }
+        .entries-table th, .entries-table td { padding: .55rem .75rem; border-bottom: 1px solid var(--border) }
+        .entries-table th { background: #f7f9fb; white-space: nowrap }
+        .entry-cell { display: flex; align-items: center; gap: .5rem; min-width: 0 }
+        .entry-preview { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+        .view-entry { flex: none; padding: .15rem .4rem; border-color: var(--border); background: white; color: var(--accent); font-size: .8rem }
+        .view-entry:hover { background: var(--tint) }
         .table-actions { margin-top: 1rem }
+        .entry-dialog {
+            width: min(52rem, calc(100% - 2rem));
+            max-height: calc(100% - 2rem);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            border: 1px solid var(--border);
+            border-radius: .8rem;
+            color: var(--ink);
+            box-shadow: 0 1rem 3rem #14263833;
+        }
+        .entry-dialog::backdrop { background: #14263899 }
+        .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .9rem }
+        .dialog-head h2 { margin: 0; font-size: 1.2rem }
+        .decode-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: .75rem }
+        .decode-tools select { max-width: 100%; padding: .35rem .55rem; border: 1px solid var(--border); border-radius: .4rem; color: var(--ink); background: white; font: inherit }
+        #decode-status { color: var(--muted); font-size: .85rem }
+        .entry-dialog .value { max-height: 65vh; overflow: auto }
         @media (max-width: 52rem) {
             .workspace { grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1rem }
             #key-tree { max-height: 19rem }
@@ -101,6 +125,31 @@
         <?php require __DIR__ . '/inspector.php'; ?>
     </section>
 </main>
+<dialog class="entry-dialog" id="entry-dialog" aria-labelledby="entry-dialog-heading">
+    <div class="dialog-head">
+        <h2 id="entry-dialog-heading"></h2>
+        <form method="dialog"><button autofocus>Close</button></form>
+    </div>
+    <div class="decode-tools" id="decode-tools" hidden>
+        <label for="decode-format">Interpret bytes</label>
+        <select id="decode-format">
+            <option value="text">Text</option>
+            <option value="hex">Hex</option>
+            <option value="json">JSON</option>
+            <option value="binary">Binary</option>
+            <option value="msgpack">MessagePack</option>
+            <option value="phpserialize">PHP serialize</option>
+            <option value="javaserialize">Java serialize</option>
+            <option value="pickle">Pickle</option>
+            <option value="brotli">Brotli</option>
+            <option value="gzip">Gzip</option>
+            <option value="deflate-raw">Deflate raw</option>
+            <option value="deflate" selected>Deflate</option>
+        </select>
+        <span id="decode-status" role="status"></span>
+    </div>
+    <pre class="value" tabindex="0"><code id="entry-dialog-text"></code></pre>
+</dialog>
 <script><?php require __DIR__ . '/navigator.js'; ?></script>
 </body>
 </html>
