@@ -1,0 +1,29 @@
+/* Layout */
+.app-header {
+    background: var(--navy);
+    color: white;
+    padding: 1.15rem clamp(1rem, 3vw, 2.5rem);
+}
+.app-header h1 {
+    margin: 0;
+    font-size: 1.3rem;
+    letter-spacing: -.025em;
+}
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+    width: min(100% - 2rem, 94rem);
+    margin: 1.5rem auto;
+}
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: .8rem;
+    min-width: 0;
+}
+.sidebar {
+    overflow: hidden;
+}
+

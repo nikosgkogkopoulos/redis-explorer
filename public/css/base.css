@@ -1,0 +1,28 @@
+/* Base */
+:root {
+    color-scheme: light;
+    --page: #eff3f7;
+    --ink: #142638;
+    --muted: #4c6177;
+    --border: #d3dee8;
+    --accent: #006963;
+    --tint: #e6f4f1;
+    --navy: #14324a;
+    font: 15px/1.5 system-ui, sans-serif;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+}
+a {
+    color: var(--accent);
+}
+:focus-visible {
+    outline: 2px solid #007b74;
+    outline-offset: 3px;
+}
+
