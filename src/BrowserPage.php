@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 final class BrowserPage
 {
-    public function __construct(private KeyBrowser $browser)
+    public function __construct(private KeyBrowser $browser, private ?ValueDecoder $decoder = null)
     {
     }
 
@@ -46,6 +46,25 @@ final class BrowserPage
 
     public function contentType(array $query): string
     {
-        return ($query['view'] ?? null) === 'keys' ? 'application/json' : 'text/html; charset=UTF-8';
+        return in_array($query['view'] ?? null, ['keys', 'decode'], true)
+            ? 'application/json'
+            : 'text/html; charset=UTF-8';
+    }
+
+    public function decode(array $input): array
+    {
+        if ($this->decoder === null || !is_array($input['value'] ?? null) || !is_string($input['format'] ?? null)) {
+            throw new InvalidArgumentException('Invalid value decoding request.');
+        }
+
+        $bytes = '';
+        foreach ($input['value'] as $byte) {
+            if (!is_int($byte) || $byte < 0 || $byte > 255) {
+                throw new InvalidArgumentException('Invalid value bytes.');
+            }
+            $bytes .= chr($byte);
+        }
+
+        return $this->decoder->decode($bytes, $input['format']);
     }
 }

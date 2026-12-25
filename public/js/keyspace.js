@@ -1,17 +1,15 @@
-(() => {
+export function createKeyspace() {
     const tree = document.getElementById('key-tree');
     const status = document.getElementById('key-status');
     const search = document.getElementById('key-search');
-    const inspector = document.getElementById('inspector');
     const entryDialog = document.getElementById('entry-dialog');
     const keys = new Map();
     const topFolders = new Set();
     const openPaths = new Set();
     const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
     const sortNames = new Intl.Collator(undefined, { numeric: true });
-    let selected = inspector.dataset.selected ? inspector.dataset.selected.slice(4) : null;
+    let selected = null;
     let scanRequest;
-    let detailRequest;
     let scanning = true;
     let scanFailed = false;
 
@@ -219,190 +217,10 @@
         renderTree();
     }
 
-    async function showDetails(destination) {
-        detailRequest?.abort();
-        const request = new AbortController();
-        detailRequest = request;
-        const fragment = new URL(destination);
-        fragment.searchParams.set('view', 'detail');
-        fragment.hash = '';
-        inspector.setAttribute('aria-busy', 'true');
-
-        try {
-            const response = await fetch(fragment, { signal: request.signal });
-            if (!response.ok) {
-                throw new Error('Key inspection failed.');
-            }
-            const html = await response.text();
-            if (request.signal.aborted) {
-                return;
-            }
-            selected = destination.searchParams.get('id');
-            inspector.innerHTML = html;
-            history.replaceState(null, '', destination.pathname + destination.search);
-            for (const link of tree.querySelectorAll('[data-key]')) {
-                if (link.dataset.key === selected) {
-                    link.setAttribute('aria-current', 'true');
-                } else {
-                    link.removeAttribute('aria-current');
-                }
-            }
-            updateOverview();
-            if (window.matchMedia('(max-width: 52rem)').matches) {
-                inspector.scrollIntoView();
-            }
-        } catch {
-            if (!request.signal.aborted) {
-                inspector.querySelector('[data-detail-error]')?.remove();
-                const error = document.createElement('p');
-                error.dataset.detailError = '';
-                error.setAttribute('role', 'alert');
-                error.textContent = 'Could not load key details. Try again.';
-                inspector.prepend(error);
-            }
-        } finally {
-            if (!request.signal.aborted) {
-                inspector.removeAttribute('aria-busy');
-            }
-        }
-    }
-
-    document.querySelector('.workspace').addEventListener('click', event => {
-        const link = event.target.closest('a[data-key], a[data-detail], a[data-overview]');
-        if (link && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-            event.preventDefault();
-            showDetails(new URL(link.href));
-        }
-    });
-
-    const decodeTools = document.getElementById('decode-tools');
-    const decodeFormat = document.getElementById('decode-format');
-    const decodeStatus = document.getElementById('decode-status');
-    const dialogText = document.getElementById('entry-dialog-text');
-    const decodeLimit = 2 * 1024 * 1024;
-    let originalText = '';
-    let dialogVersion = 0;
-
-    function readableText(bytes) {
-        try {
-            const text = decoder.decode(bytes);
-            return /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text) ? null : text;
-        } catch {
-            return null;
-        }
-    }
-
-    async function inflateText(bytes, format) {
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));
-        const reader = stream.getReader();
-        const chunks = [];
-        let size = 0;
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            size += value.length;
-            if (size > decodeLimit) {
-                await reader.cancel();
-                throw new RangeError();
-            }
-            chunks.push(value);
-        }
-        return readableText(await new Blob(chunks).arrayBuffer());
-    }
-
-    async function decodeCurrentValue() {
-        const hex = originalText.replace(/^0x/i, '');
-        if (hex.length > 2 * decodeLimit) {
-            decodeStatus.textContent = 'Decoding is limited to 2 MiB.';
-            return;
-        }
-        const version = dialogVersion;
-        const bytes = new Uint8Array(hex.length / 2);
-        for (let i = 0; i < bytes.length; i++) {
-            bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-        }
-        if (decodeFormat.value === 'hex') {
-            dialogText.textContent = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join(' ');
-            decodeStatus.textContent = bytes.length.toLocaleString() + ' bytes';
-            return;
-        }
-        if (decodeFormat.value === 'binary') {
-            const result = Array.from(bytes, (byte, index) => {
-                const character = byte >= 32 && byte < 127 ? String.fromCharCode(byte) : '·';
-                return index.toString(16).padStart(8, '0') + '  ' + byte.toString(16).padStart(2, '0') + '  ' + character;
-            }).join('\\n');
-            dialogText.textContent = result || 'Empty value.';
-            decodeStatus.textContent = bytes.length.toLocaleString() + ' bytes';
-            return;
-        }
-        if (decodeFormat.value === 'text' || decodeFormat.value === 'json') {
-            const text = readableText(bytes);
-            if (text === null) {
-                decodeStatus.textContent = 'Value is not readable UTF-8.';
-                return;
-            }
-            if (decodeFormat.value === 'json') {
-                try {
-                    dialogText.textContent = JSON.stringify(JSON.parse(text), null, 2);
-                } catch {
-                    decodeStatus.textContent = 'Value is not valid JSON.';
-                    return;
-                }
-            } else {
-                dialogText.textContent = text;
-            }
-            decodeStatus.textContent = text.length.toLocaleString() + ' characters';
-            return;
-        }
-        if (['msgpack', 'phpserialize', 'javaserialize', 'pickle', 'brotli'].includes(decodeFormat.value)) {
-            decodeStatus.textContent = decodeFormat.value === 'msgpack'
-                ? 'MessagePack decoding needs a MessagePack decoder.'
-                : 'No browser decoder is bundled for this format.';
-            return;
-        }
-
-        decodeStatus.textContent = 'Decoding…';
-        let result;
-        try {
-            result = await inflateText(bytes, decodeFormat.value);
-        } catch (error) {
-            if (version !== dialogVersion) return;
-            decodeStatus.textContent = error instanceof RangeError
-                ? 'Decoded content exceeds the 2 MiB limit.'
-                : 'Could not decode with this format.';
-            return;
-        }
-        if (version !== dialogVersion) return;
-        if (result === null) {
-            decodeStatus.textContent = 'Decoded bytes are not readable UTF-8.';
-            return;
-        }
-        dialogText.textContent = result;
-        decodeStatus.textContent = result.length.toLocaleString() + ' characters';
-    }
-
-    decodeFormat.addEventListener('change', decodeCurrentValue);
-
-    inspector.addEventListener('click', event => {
-        const button = event.target.closest('[data-view-entry]');
-        if (button) {
-            document.getElementById('entry-dialog-heading').textContent = button.dataset.viewEntry;
-            const text = document.getElementById('entry-dialog-text');
-            originalText = button.nextElementSibling.content.textContent;
-            text.textContent = originalText;
-            dialogVersion++;
-            decodeStatus.textContent = '';
-            decodeFormat.value = 'deflate';
-            decodeTools.hidden = !/^(?:0x)?(?:[0-9a-f]{2})+$/i.test(originalText);
-            text.parentElement.scrollTop = 0;
-            entryDialog.showModal();
-            if (!decodeTools.hidden) {
-                decodeCurrentValue();
-            }
-        }
-    });
-
-    search.addEventListener('input', renderTree);
-    document.getElementById('refresh-keys').addEventListener('click', refreshKeys);
-    refreshKeys();
-})();
+    return {
+        refresh: refreshKeys,
+        render: renderTree,
+        updateOverview,
+        setSelected(value) { selected = value; },
+    };
+}

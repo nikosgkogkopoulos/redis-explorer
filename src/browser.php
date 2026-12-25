@@ -60,6 +60,6 @@
     </div>
     <pre class="value" tabindex="0"><code id="entry-dialog-text"></code></pre>
 </dialog>
-<script src="/js/navigator.js" defer></script>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>
