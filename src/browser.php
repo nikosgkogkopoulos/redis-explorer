@@ -47,14 +47,10 @@
             <option value="hex">Hex</option>
             <option value="json">JSON</option>
             <option value="binary">Binary</option>
-            <option value="msgpack">MessagePack</option>
             <option value="phpserialize">PHP serialize</option>
-            <option value="javaserialize">Java serialize</option>
-            <option value="pickle">Pickle</option>
-            <option value="brotli">Brotli</option>
             <option value="gzip">Gzip</option>
-            <option value="deflate-raw">Deflate raw</option>
             <option value="deflate" selected>Deflate</option>
+            <option value="deflate-raw">Raw Deflate</option>
         </select>
         <span id="decode-status" role="status"></span>
     </div>

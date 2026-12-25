@@ -46,9 +46,7 @@ final class ValueDecoder
                 'deflate' => $this->inflate($bytes),
                 'deflate-raw' => $this->inflateRaw($bytes),
                 'gzip' => $this->gzip($bytes),
-                'brotli' => $this->brotli($bytes),
                 'phpserialize' => $this->phpSerialize($bytes),
-                'msgpack' => $this->messagePack($bytes),
                 default => throw new RuntimeException('This format is not supported by the PHP decoder.'),
             };
         } catch (Throwable $exception) {
@@ -138,6 +136,30 @@ final class ValueDecoder
 
     private function phpSerialize(string $bytes): string
     {
+        $candidates = [$bytes];
+        foreach (['gzuncompress', 'gzinflate', 'gzdecode'] as $decompressor) {
+            $decoded = @$decompressor($bytes, self::MAX_BYTES + 1);
+            if (is_string($decoded)) {
+                $candidates[] = $decoded;
+            }
+        }
+
+        foreach ($candidates as $candidate) {
+            $value = $this->unserialize($candidate);
+            if ($value !== null) {
+                return var_export($value, true);
+            }
+        }
+
+        throw new RuntimeException('Value is not PHP-serialized data or supported compressed PHP-serialized data.');
+    }
+
+    private function unserialize(string $bytes)
+    {
+        if ($bytes === 'N;') {
+            return null;
+        }
+
         set_error_handler(static fn (): bool => true);
         try {
             $value = unserialize($bytes, ['allowed_classes' => false, 'max_depth' => 64]);
@@ -146,18 +168,9 @@ final class ValueDecoder
         }
 
         if ($value === false && $bytes !== 'b:0;') {
-            throw new RuntimeException('PHP serialization decoding failed.');
+            return null;
         }
 
-        return var_export($value, true);
-    }
-
-    private function messagePack(string $bytes): string
-    {
-        if (!function_exists('msgpack_unpack')) {
-            throw new RuntimeException('MessagePack decoding requires the PHP MessagePack extension.');
-        }
-
-        return var_export(msgpack_unpack($bytes), true);
+        return $value;
     }
 }
