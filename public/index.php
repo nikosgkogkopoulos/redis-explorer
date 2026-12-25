@@ -27,10 +27,13 @@ try {
 
     $redis->setOption(Redis::OPT_REPLY_LITERAL, true);
     $browser = new KeyBrowser(static fn (array $command) => $redis->rawCommand(...$command));
-    echo (new BrowserPage($browser))->render($_GET);
+    $page = new BrowserPage($browser);
+    $body = $page->render($_GET);
+    header('Content-Type: ' . $page->contentType($_GET));
+    echo $body;
 } catch (InvalidArgumentException $exception) {
     http_response_code(400);
-    echo 'Invalid Redis cursor.';
+    echo 'Invalid Redis cursor or key identifier.';
 } catch (RedisException | RuntimeException $exception) {
     http_response_code(503);
     echo 'Unable to browse the configured Redis database.';

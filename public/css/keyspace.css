@@ -1,0 +1,116 @@
+/* Keyspace */
+.sidebar-head {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+.sidebar h2, .inspector h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+.search {
+    margin-top: .9rem;
+}
+.search label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 650;
+    margin-bottom: .35rem;
+}
+input, button, .button {
+    border-radius: .45rem;
+    padding: .5rem .7rem;
+    font: inherit;
+}
+input {
+    border: 1px solid #8799ad;
+    width: 100%;
+    min-width: 0;
+    color: var(--ink);
+}
+button {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+}
+button:hover {
+    background: #00524d;
+}
+.list-head {
+    padding: .55rem 1rem;
+    color: var(--muted);
+    font-size: .85rem;
+    background: #f7f9fb;
+}
+#key-tree {
+    max-height: clamp(14rem, 62vh, 48rem);
+    overflow: auto;
+    padding: .35rem .5rem .7rem;
+}
+.tree-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.tree-list .tree-list {
+    margin-left: .65rem;
+    padding-left: .5rem;
+    border-left: 1px solid var(--border);
+}
+.tree-folder, .tree-key {
+    padding: .3rem .5rem;
+    border-radius: .35rem;
+    min-width: 0;
+}
+.tree-folder {
+    cursor: pointer;
+    color: var(--navy);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+.folder-count {
+    float: right;
+    font-size: .82rem;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: .5rem;
+}
+.tree-key {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.tree-key:hover, .tree-folder:hover {
+    background: #f1f5f8;
+}
+.tree-key[aria-current] {
+    background: var(--tint);
+    color: var(--accent);
+}
+.sidebar-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+}
+.sidebar-heading button {
+    background: white;
+    color: var(--accent);
+    border-color: var(--border);
+    font-size: .85rem;
+}
+.sidebar-heading button:hover {
+    background: var(--tint);
+}
+.button {
+    display: inline-block;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-weight: 650;
+}
+.button:hover {
+    background: var(--tint);
+}
+

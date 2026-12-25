@@ -1,0 +1,113 @@
+/* Inspector */
+.inspector {
+    padding: clamp(1rem, 3vw, 2rem);
+}
+.inspector h2 {
+    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    overflow-wrap: anywhere;
+}
+.inspector h3 {
+    margin: 0 0 .75rem;
+    font-size: 1rem;
+}
+.inspector-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .4rem 1rem;
+}
+.inspector p > code {
+    overflow-wrap: anywhere;
+}
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: .75rem;
+    margin: 1.2rem 0;
+}
+.summary div {
+    background: #f7f9fb;
+    border: 1px solid var(--border);
+    border-radius: .55rem;
+    padding: .75rem .9rem;
+}
+.summary dt {
+    color: var(--muted);
+    font-size: .85rem;
+}
+.summary dd {
+    margin: .25rem 0 0;
+    font-size: 1.4rem;
+    font-weight: 650;
+}
+.muted, .empty {
+    color: var(--muted);
+}
+.empty {
+    padding: 1rem;
+    margin: 0;
+}
+.value {
+    background: #f5f8fa;
+    border: 1px solid var(--border);
+    border-radius: .55rem;
+    margin: 0;
+    padding: 1rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.entries-scroll {
+    overflow-x: auto;
+}
+.entries-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: left;
+}
+.entries-table-wide {
+    min-width: 27rem;
+}
+.entry-column-field {
+    width: 33%;
+}
+.entry-column-metadata {
+    width: 24%;
+}
+.entries-table th, .entries-table td {
+    padding: .55rem .75rem;
+    border-bottom: 1px solid var(--border);
+}
+.entries-table th {
+    background: #f7f9fb;
+    white-space: nowrap;
+}
+.entry-cell {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+}
+.entry-preview {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.view-entry {
+    flex: none;
+    padding: .15rem .4rem;
+    border-color: var(--border);
+    background: white;
+    color: var(--accent);
+    font-size: .8rem;
+}
+.view-entry:hover {
+    background: var(--tint);
+}
+.table-actions {
+    margin-top: 1rem;
+}
+

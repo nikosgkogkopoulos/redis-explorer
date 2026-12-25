@@ -13,7 +13,11 @@ The package is in development. Its Composer name is `gkonik/redis-explorer` and 
 
 ## Read-only browser
 
-The browser scans one page at a time and shows each key's Redis type and TTL in seconds. Use a pattern such as `cache:*` to narrow the results. Follow **Next page** while it is available, even when the current page is empty.
+The keyspace navigator automatically scans the connected database in the background. Keys such as `cache:games:slots` appear in expandable `cache` and `games` folders. **Find a key** filters by literal text anywhere in the full key name. Use **Refresh** to scan again if keys have been added or expired.
+
+Select a key to see its type and TTL beside the tree. String previews show up to 64 KiB. Hashes show fields and values, lists show indices and values, sets show members, sorted sets show members and scores, and streams show entry IDs with their fields and values. Use the next-page link to browse longer collections. The navigator uses JavaScript to load keys and update the detail panel.
+
+Collection cells show up to 80 characters inline. Use **View** beside a field, member, or value to open the full text.
 
 ### Standalone
 
@@ -56,14 +60,15 @@ Route::get('/redis-explorer', function (Request $request) {
     $browser = new KeyBrowser(static fn (array $command) => $client->rawCommand(...$command));
     parse_str((string) $request->server('QUERY_STRING', ''), $query);
 
+    $page = new BrowserPage($browser);
     try {
-        $html = (new BrowserPage($browser))->render($query);
+        $body = $page->render($query);
     } catch (\InvalidArgumentException $exception) {
-        abort(400, 'Invalid Redis cursor.');
+        abort(400, 'Invalid Redis cursor or key identifier.');
     }
 
-    return response($html, 200, [
-        'Content-Type' => 'text/html; charset=UTF-8',
+    return response($body, 200, [
+        'Content-Type' => $page->contentType($query),
         'Cache-Control' => 'no-store',
     ]);
 })->middleware('can:browse-redis');
