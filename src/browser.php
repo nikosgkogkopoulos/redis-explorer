@@ -60,6 +60,6 @@
     </div>
     <pre class="value" tabindex="0"><code id="entry-dialog-text"></code></pre>
 </dialog>
-<script><?php require __DIR__ . '/navigator.js'; ?></script>
+<script src="/js/navigator.js" defer></script>
 </body>
 </html>
